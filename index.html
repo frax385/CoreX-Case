@@ -31,7 +31,7 @@ let state={wallet:null,items:[],listings:[],feed:[],limited:[],users:[]};
 let realtimeChannel=null;
 let isOpeningCrate=false;
 
-const $=s=>document.querySelector(s);
+const $=id=>document.getElementById(id);
 const fmt=n=>Number(n||0).toLocaleString();
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
 async function guard(name,fn){if(pendingActions.has(name))return;pendingActions.add(name);try{return await fn()}catch(e){notify(e.message||e)}finally{pendingActions.delete(name)}}
@@ -68,7 +68,7 @@ function renderAdmin(){ $("adminUsers").innerHTML=`<table><tr><th>USER</th><th>R
 
 function setupRealtime(){if(realtimeChannel)sb.removeChannel(realtimeChannel);realtimeChannel=sb.channel('corex-live').on('postgres_changes',{event:'*',schema:'public',table:'live_feed'},()=>refreshAll().catch(console.error)).on('postgres_changes',{event:'*',schema:'public',table:'market_listings'},()=>refreshAll().catch(console.error)).on('postgres_changes',{event:'*',schema:'public',table:'wallets'},()=>refreshAll().catch(console.error)).subscribe(s=>{$("realtimeStatus").textContent=s})}
 
-document.querySelectorAll('.tabs button[data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));$("#"+b.dataset.tab).classList.add('active');b.classList.add('active')}));
+document.querySelectorAll('.tabs button[data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));$(b.dataset.tab).classList.add('active');b.classList.add('active')}));
 $("loginBtn").onclick=()=>guard('login',async()=>{const {error}=await withTimeout(sb.auth.signInWithPassword({email:$("email").value,password:$("password").value}));if(error)throw error;await refreshAll();setupRealtime()});
 $("signupBtn").onclick=()=>guard('signup',async()=>{const {error}=await withTimeout(sb.auth.signUp({email:$("email").value,password:$("password").value,options:{data:{username:$("username").value||undefined}}}));if(error)throw error;alert('Account created. Confirm your email if required.');});
 $("logoutBtn").onclick=$("logoutBanned").onclick=async()=>{await sb.auth.signOut();location.reload()};
